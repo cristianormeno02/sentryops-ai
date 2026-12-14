@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: sentryops-ai-backend
+    runtime: python
+    rootDir: backend
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+      - key: DATABASE_URL
+        value: sqlite:///./sentryops.db
+      - key: ALLOWED_ORIGINS
+        value: "*"
+      - key: RATE_LIMIT_PER_MIN
+        value: "30"
+      - key: DAILY_BUDGET_USD
+        value: "1.0"
+      - key: CB_FAILURE_THRESHOLD
+        value: "3"
+      - key: CB_RECOVERY_SECONDS
+        value: "30"
