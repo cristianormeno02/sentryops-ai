@@ -1,0 +1,33 @@
+# Variables de entorno y secretos (OWASP API3)
+.env
+.env.local
+.env.*.local
+
+# Bases de datos locales y artefactos de entrega
+*.db
+*.sqlite
+*.sqlite3
+*.docx
+*.pdf
+
+# Python / Backend
+backend/venv/
+backend/.venv/
+venv/
+.venv/
+**/__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Logs e IDE
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
