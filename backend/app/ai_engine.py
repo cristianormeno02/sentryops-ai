@@ -7,6 +7,7 @@ from typing import Optional
 
 from google import genai
 from google.genai import types
+from pydantic import BaseModel, Field
 
 from .circuit_breaker import CircuitBreaker
 from .config import settings
@@ -26,6 +27,25 @@ Reglas estrictas:
 # Tarifas aproximadas Gemini Flash por 1M tokens (USD)
 GEMINI_INPUT_PRICE_PER_M = 0.075
 GEMINI_OUTPUT_PRICE_PER_M = 0.30
+
+
+class _GeminiEntitiesSchema(BaseModel):
+    """Esquema compatible con Gemini API (sin additionalProperties / extra='forbid')."""
+
+    terminal_id: Optional[str] = None
+    error_code: Optional[str] = None
+    sucursal: Optional[str] = None
+    hardware_model: Optional[str] = None
+
+
+class _GeminiInferenceSchema(BaseModel):
+    """Esquema compatible con response_schema de Gemini API."""
+
+    category: TicketCategory
+    inferred_urgency: UrgencyLevel
+    confidence_score: float = Field(..., ge=0.0, le=1.0)
+    extracted_entities: _GeminiEntitiesSchema
+    structured_summary: list[str]
 
 
 @dataclass
@@ -134,7 +154,7 @@ def run_ticket_inference(
                 config=types.GenerateContentConfig(
                     system_instruction=SYSTEM_INSTRUCTION,
                     response_mime_type="application/json",
-                    response_schema=AIInferenceResult,
+                    response_schema=_GeminiInferenceSchema,
                     temperature=0.1,
                 ),
             )
